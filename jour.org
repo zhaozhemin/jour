@@ -858,6 +858,26 @@ changes.
     (interactive)
     (org-babel-ref-resolve "deploy"))
 
+  (defun jour-update-keyword-value (keyword value)
+    "Update the value of KEYWORD to VALUE in an Org file. If there's no
+  KEYWORD, insert the pair."
+    (save-excursion
+      (goto-char (point-min))
+      (condition-case nil
+  	(progn
+  	  (re-search-forward (format "^#\\+%s: \\(.*\\)$" keyword))
+  	  (replace-match value t nil nil 1)
+  	  (message "%s: %s" keyword value))
+        (search-failed (insert (format "#+%s: %s\n" keyword value))
+  		     (message "%s: %s" keyword value)))))
+
+  (defun jour-update-keyword-date ()
+    (interactive)
+    (jour-update-keyword-value "date" (jour-iso8601-time-string)))
+
+  (defun jour-update-keyword-updated ()
+    (interactive)
+    (jour-update-keyword-value "updated" (jour-iso8601-time-string)))
 
   (defvar jour-map (define-keymap
                      "m" #'jour-write-micro-post
