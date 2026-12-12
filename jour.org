@@ -54,6 +54,7 @@ remove the space if one of the characters is a CJK character.
   (require 'ox)
   (require 'dom)
   (require 'cl-lib)
+  (require 'transient)
 
   (org-export-define-backend 'jour-html
     '((bold . jour-html-bold)
@@ -879,13 +880,18 @@ changes.
     (interactive)
     (jour-update-keyword-value "updated" (jour-iso8601-time-string)))
 
-  (defvar jour-map (define-keymap
-                     "m" #'jour-write-micro-post
-                     "j" #'jour-write-post
-                     "b" #'jour-build
-                     "d" #'jour-deploy))
+  (transient-define-prefix jour-do ()
+    "Add a Transient menu."
+    ["Build"
+     ("b" "Build production site" jour-build)]
 
-  (global-set-key (kbd "C-x j") jour-map)
+    ["Write"
+     ("j" "Write post" jour-write-post)
+     ("m" "Write micro post" jour-write-micro-post)]
+
+    ["Misc"
+     ("d" "Update date" jour-update-keyword-date)
+     ("u" "Update updated" jour-update-keyword-updated)])
 #+end_src
 
 * Config
@@ -1271,7 +1277,7 @@ quaint book.
 - [ ] Web font
 - [ ] ~img~ should have an alt attribute, and its filename should not
   contain spaces.
-- [ ] Transient menu
+- [X] Transient menu
 - [ ] Most markup languages only have one style for italics and one
   style for bold. However, HTML actually has two elements for each
   style, ~i~ and ~em~ for italics, ~b~ and ~strong~ for bold. They
